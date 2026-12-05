@@ -172,7 +172,7 @@ if($_SERVER['REQUEST_METHOD'] !== 'POST') { //regular page load
 
             <div class="hr"></div>
 
-            <button type="submit" class="big">Submit Audit</button>
+            <button id="submitAudit" type="submit" class="big">Submit Audit</button>
 
         </form>
         <div id="imageOverlay" class="imageOverlay">
@@ -425,6 +425,13 @@ form.addEventListener("invalid", function(event) {
         block: "center"
     });
 }, true);
+
+const submitButton = document.getElementById("submitAudit");
+
+form.addEventListener("submit", function() {
+    submitButton.disabled = true;
+    submitButton.textContent = "Submitting...";
+});
 
 </script>
 </html>
