@@ -268,7 +268,7 @@ include 'auditItems.php';
         box-sizing: border-box;
     }
     #displayAudit > h3 {
-        text-align: center;
+        text-align: left;
     }
     #displayAudit > h3 > span {
         font-weight: normal;

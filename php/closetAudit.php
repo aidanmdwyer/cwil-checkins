@@ -466,14 +466,18 @@ form.addEventListener("invalid", function(event) {
     // Store images that will be attached to the email.
     $emailInlineImages = [];
 
+    $emailId = bin2hex(random_bytes(16));
+
     // Main closet image
     if ($closetImage !== null) {
+        $closetImageCid = "closet-image-$emailId";
+
         $emailInlineImages[] = [
-            'cid' => 'closet-image',
+            'cid' => $closetImageCid,
             'data' => $closetImage
         ];
 
-        $BODY .= "<img src='cid:closet-image' style='max-width: 100%; height: auto;'><br><br>";
+        $BODY .= "<img src='cid:$closetImageCid' style='max-width: 100%; height: auto;'><br><br>";
 
         $closetAuditInsertStmt = $conn->prepare("INSERT INTO closet_audits (buildingName, date, auditor, ic, manager, closetImage) VALUES (?, ?, ?, ?, ?, ?);");
         $null = null;
@@ -589,7 +593,7 @@ form.addEventListener("invalid", function(event) {
 
             if($itemToImageData[$item]) {
                 // Add image to email attachments
-                $cid = "audit-image-$curCidIdx";
+                $cid = "audit-image-$emailId-$curCidIdx";
                 $curCidIdx++;
 
                 $emailInlineImages[] = [
@@ -709,20 +713,15 @@ form.addEventListener("invalid", function(event) {
     $HEADERS .= "Bcc: " . implode(",", $emailsList) . "\r\n";
 
     if (count($emailsList) > 0) {
-        if (mail($TO, $SUBJECT, $MESSAGE, $HEADERS)) {
-            echo "<h3>Email sent to:</h3>";
-            echo "<div class='emailList'>";
-            foreach ($emailsList as $email) {
-                echo "<p>$email</p>";
-            }
-            echo "</div><br>";
+        if(mail($TO, $SUBJECT, $MESSAGE, $HEADERS)) {
+            $confirmationParams .= '&status=' . urlencode("Email sent to:");
+            header("Location: /html/auditConfirmation.html" . $confirmationParams);
         } else {
-            echo "<h3>Failed to send email.</h3>";
+            $confirmationParams .= '&status=' . urlencode("Failed to send email to:");
+            header("Location: /html/auditConfirmation.html" . $confirmationParams);
         }
     } else {
-        echo "<h3>No email addresses found to send report to.</h3>";
+        header("Location: /html/auditConfirmation.html");
     }
-
-    header("Location: /html/auditConfirmation.html" . $confirmationParams);
 }
 ?>
