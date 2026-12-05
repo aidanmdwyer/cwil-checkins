@@ -11,29 +11,31 @@ $isContractor = $_SESSION['accountType'] === "contractor";
 
 $buildingNameSQL = "SELECT DISTINCT buildingName FROM closet_audits";
 if($isContractor) {
-    $buildingNameSQL .= " WHERE ic = ?";
+    $buildingNameSQL .= " WHERE ic = ? ORDER BY buildingName";
     $buildingNameStmt = $conn->prepare($buildingNameSQL);
     $buildingNameStmt->bind_param("s", $_SESSION['username']);
     $buildingNameStmt->execute();
     $buildingNameResults = $buildingNameStmt->get_result();
 } else {
+    $buildingNameSQL .= " ORDER BY buildingName";
     $buildingNameResults = $conn->query($buildingNameSQL);
 }
 
 $auditorSQL = "SELECT DISTINCT auditor FROM closet_audits";
 if($isContractor) {
-    $auditorSQL .= " WHERE ic = ?";
+    $auditorSQL .= " WHERE ic = ? ORDER BY auditor";
     $auditorStmt = $conn->prepare($auditorSQL);
     $auditorStmt->bind_param("s", $_SESSION['username']);
     $auditorStmt->execute();
     $auditorResults = $auditorStmt->get_result();
 } else {
+    $auditorSQL .= " ORDER BY auditor";
     $auditorResults = $conn->query($auditorSQL);
 }
 
 if(!$isContractor) {
     $icResults = $conn->query(
-        "SELECT DISTINCT ic FROM closet_audits"
+        "SELECT DISTINCT ic FROM closet_audits ORDER BY ic"
     );
 }
 
