@@ -10,6 +10,9 @@ if (!accountProperties('Perform Closet Audits')) {
 include 'auditItems.php';
 
 if($_SERVER['REQUEST_METHOD'] !== 'POST') { //regular page load
+    $submissionToken = bin2hex(random_bytes(32));
+    $_SESSION['audit_submission_token'] = $submissionToken;
+
     $buildingName = $_GET['buildingName'];
     if(!$buildingName) {
         http_response_code(404);
@@ -78,6 +81,7 @@ if($_SERVER['REQUEST_METHOD'] !== 'POST') { //regular page load
 
         <form method="POST" enctype="multipart/form-data">
             <input type="hidden" name="buildingName" value="<?=htmlspecialchars($buildingName)?>">
+            <input type="hidden" name="submissionToken" value="<?=htmlspecialchars($submissionToken)?>">
 
             <h3>Date: <?=htmlspecialchars($dateFormatted)?></h3>
             <input type="hidden" name="date" value="<?=$date?>">
@@ -427,6 +431,26 @@ form.addEventListener("invalid", function(event) {
 
 <?php
 } else { //after submission
+
+    $submittedToken = $_POST['submissionToken'] ?? '';
+    $sessionToken = $_SESSION['audit_submission_token'] ?? '';
+
+    if (
+        !$submittedToken ||
+        !$sessionToken ||
+        !hash_equals($sessionToken, $submittedToken)
+    ) {
+        http_response_code(409);
+        die('This audit has already been submitted or the submission has expired. Please reload the form.');
+    }
+
+    // Invalidate the token immediately.
+    unset($_SESSION['audit_submission_token']);
+
+    // Release the session lock so another simultaneous request
+    // can check the invalidated token.
+    session_write_close();
+
     $confirmationParams = "";
 
     $buildingName = $_POST['buildingName'];
