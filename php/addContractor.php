@@ -248,6 +248,24 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
         event.preventDefault();
 
         const searchTerm = document.getElementById('searchContractors').value.toLowerCase();
+
+        // Get the current URL
+        const currentUrl = new URL(window.location.href);
+
+        // Create or modify query parameters
+        const searchParams = new URLSearchParams(currentUrl.search);
+        searchParams.set('search', searchTerm); // Add or update a parameter
+
+        // Update the URL with the new query parameters
+        currentUrl.search = searchParams.toString();
+
+        // Redirect to the new URL (or update the browser history)
+        window.history.pushState({}, '', currentUrl.toString());
+    });
+
+    window.onload = function() {
+        const searchParams = new URLSearchParams(currentUrl.search);
+        const searchTerm = searchParams.get('search');
         const tbody = document.getElementById('contractorsTable').getElementsByTagName('tbody')[0];
         const trs = Array.from(tbody.children);
 
@@ -264,7 +282,7 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
             tr.classList.remove('even', 'odd');
             tr.classList.add(i % 2 === 0 ? 'even' : 'odd');
         });
-    });
+    };
 </script>
 <script src='/js/associatedEmails.js'></script>
 <style>
