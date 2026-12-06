@@ -260,30 +260,32 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
         currentUrl.search = searchParams.toString();
 
         // Redirect to the new URL (or update the browser history)
-        window.location.href = currentUrl.toString();
+        window.history.pushState({}, '', currentUrl.toString());
     });
 
     window.onload = function() {
         const currentUrl = new URL(window.location.href);
         const searchParams = new URLSearchParams(currentUrl.search);
         const searchTerm = searchParams.get('search');
-        document.getElementById('searchContractors').value = searchTerm;
-        const tbody = document.getElementById('contractorsTable').getElementsByTagName('tbody')[0];
-        const trs = Array.from(tbody.children);
+        if(searchTerm) {
+            document.getElementById('searchContractors').value = searchTerm;
+            const tbody = document.getElementById('contractorsTable').getElementsByTagName('tbody')[0];
+            const trs = Array.from(tbody.children);
 
-        // filter rows
-        trs.forEach(tr => {
-            tr.style.display = tr.children[0].textContent.toLowerCase().includes(searchTerm)
-                ? 'table-row'
-                : 'none';
-        });
+            // filter rows
+            trs.forEach(tr => {
+                tr.style.display = tr.children[0].textContent.toLowerCase().includes(searchTerm)
+                    ? 'table-row'
+                    : 'none';
+            });
 
-        // reapply alternating colors
-        const visibleRows = trs.filter(tr => tr.style.display !== 'none');
-        visibleRows.forEach((tr, i) => {
-            tr.classList.remove('even', 'odd');
-            tr.classList.add(i % 2 === 0 ? 'even' : 'odd');
-        });
+            // reapply alternating colors
+            const visibleRows = trs.filter(tr => tr.style.display !== 'none');
+            visibleRows.forEach((tr, i) => {
+                tr.classList.remove('even', 'odd');
+                tr.classList.add(i % 2 === 0 ? 'even' : 'odd');
+            });
+        }
     };
 </script>
 <script src='/js/associatedEmails.js'></script>
