@@ -260,7 +260,7 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
         currentUrl.search = searchParams.toString();
 
         // Redirect to the new URL (or update the browser history)
-        window.history.pushState({}, '', currentUrl.toString());
+        window.location.href = currentUrl.toString();
     });
 
     window.onload = function() {
