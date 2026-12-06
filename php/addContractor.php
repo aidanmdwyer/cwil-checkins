@@ -260,12 +260,13 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
         currentUrl.search = searchParams.toString();
 
         // Redirect to the new URL (or update the browser history)
-        window.history.pushState({}, '', currentUrl.toString());
+        window.location.href = currentUrl.toString();
     });
 
     window.onload = function() {
         const searchParams = new URLSearchParams(currentUrl.search);
         const searchTerm = searchParams.get('search');
+        document.getElementById('searchContractors').value = searchTerm;
         const tbody = document.getElementById('contractorsTable').getElementsByTagName('tbody')[0];
         const trs = Array.from(tbody.children);
 
