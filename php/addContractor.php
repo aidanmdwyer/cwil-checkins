@@ -264,6 +264,7 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
     });
 
     window.onload = function() {
+        const currentUrl = new URL(window.location.href);
         const searchParams = new URLSearchParams(currentUrl.search);
         const searchTerm = searchParams.get('search');
         document.getElementById('searchContractors').value = searchTerm;
